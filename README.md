@@ -67,7 +67,7 @@ Renderex is a modern, full-stack note-taking app that revolutionizes how you wri
 └── Redux Persist
 
 🎨 Styling
-├── Tailwind CSS 4.0
+├── Tailwind CSS 4.1
 ├── Framer Motion 12.25
 └── Radix UI
 
@@ -324,7 +324,7 @@ __tests__/
 ```
 
 **Testing Strategy:**
-- **Unit Tests**: Individual function and utility testing
+- **Unit Tests**: Smallest Individual function and utility testing
 - **Integration Tests**: React-functions and feature interaction testing
 - **Coverage**: Detailed test coverage with generated website
 - **Mocking**: MSW for API mocking in tests
