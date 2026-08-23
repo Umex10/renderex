@@ -12,6 +12,14 @@ Renderex is a modern, full-stack note-taking app that revolutionizes how you wri
 
 ---
 
+<div align="center">
+  <img src="docs/screenshots/renderex-landing.jpg" width="100%" alt="Renderex — landing page"/>
+  <br/>
+  <sub>The editor at a glance — markdown on the left, AI assistance and export on the right.</sub>
+</div>
+
+---
+
 ## ✨ Key Features
 
 ### 📝 **Advanced Markdown Editor**
