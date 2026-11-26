@@ -1,31 +1,43 @@
-# 🚀 Renderex
+# Renderex
 
-> **An Note-Taking Website with AI-Driven Intelligence**
+**A Markdown notes editor with live preview, AI help and export to PDF, DOCX, Markdown and text.**
 
-Renderex is a modern, full-stack note-taking app that revolutionizes how you write, organize, and interact with your notes. Built with cutting-edge technologies, it combines real-time markdown editing, AI assistance, advanced formatting capabilities, and seamless export options into one powerful platform.
+[**Open the live app**](https://renderex.vercel.app) &nbsp;|&nbsp; [Source](https://github.com/Umex10/renderex)
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.1-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-19.2-61dafb?style=for-the-badge&logo=react)](https://react.dev/)
-[![Firebase](https://img.shields.io/badge/Firebase-12.7-orange?style=for-the-badge&logo=firebase)](https://firebase.google.com/)
-[![Redux](https://img.shields.io/badge/Redux-5.0-764abc?style=for-the-badge&logo=redux)](https://redux.js.org/)
-
----
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth_+_Firestore-ffca28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![Redux](https://img.shields.io/badge/Redux_Toolkit-764abc?style=flat-square&logo=redux&logoColor=white)](https://redux-toolkit.js.org/)
 
 <table>
 <tr>
 <td width="70%" valign="top">
-  <img src="docs/screenshots/renderex-landing.jpg" width="100%" alt="Renderex — landing page"/>
-  <sub>The editor at a glance — markdown on the left, AI assistance and export on the right.</sub>
+  <img src="docs/screenshots/renderex-landing.jpg" width="100%" alt="Renderex landing page"/>
 </td>
 <td width="30%" valign="top">
   <img src="docs/screenshots/mobile/renderex-mobile.jpg" width="100%" alt="Renderex on mobile"/>
-  <sub>…and on mobile.</sub>
 </td>
 </tr>
 </table>
 
----
+## Why I built it
+
+Renderex is **the project I learned Next.js with**. I wanted one app that forced me through every part of
+the framework: the App Router with layouts and route groups, Server Components next to Client Components,
+Server Actions instead of a separate API, protected routes, and a real database behind it. A notes editor
+was a good fit because it needs all of that plus a lot of client-side state.
+
+I also designed the UI myself, from the logo to the landing page.
+
+## What I learned
+
+- **App Router architecture**: route groups for `(auth)` and the dashboard, nested layouts and dynamic note routes.
+- **Server Actions** for notes, tags and the Gemini call, so API keys and Firebase Admin never reach the browser.
+- **Auth on both sides**: Firebase Auth in the client, session verification with Firebase Admin on the server before any read or write.
+- **Client state at scale**: Redux Toolkit slices for notes, tags, AI state and the editor sandbox.
+- **Rendering Markdown well**: CodeMirror for editing, remark/rehype plugins for the live preview, and generating PDF and DOCX files from the same content.
+- **Testing a Next.js app**: Jest and React Testing Library with MSW for mocked APIs, Playwright for end-to-end flows.
 
 ## ✨ Key Features
 
@@ -35,7 +47,7 @@ Renderex is a modern, full-stack note-taking app that revolutionizes how you wri
 - **Custom markdown extensions** with remark and rehype plugins
 
 ### 🤖 **AI-Driven Intelligence**
-- **Google Gemini 2.5 Flash** integration for smart content generation
+- **Google Gemini (Flash)** for summarising and restructuring notes
 - **Context-aware suggestions** to enhance your writing
 - **AI-assisted formatting** and content improvement
 - **Natural language processing** for smart queries
@@ -78,8 +90,7 @@ Renderex is a modern, full-stack note-taking app that revolutionizes how you wri
 
 🔄 State Management
 ├── Redux Toolkit 2.11
-├── React Redux 9.2
-└── Redux Persist
+└── React Redux 9.2
 
 🎨 Styling
 ├── Tailwind CSS 4.1
@@ -374,7 +385,7 @@ constants/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/renderex.git
+   git clone https://github.com/Umex10/renderex.git
    cd renderex
    ```
 
@@ -408,6 +419,7 @@ constants/
 
    # Google AI (Gemini)
    GEMINI_API_KEY=your_gemini_api_key
+   GEMINI_MODEL=gemini-flash-latest   # optional, defaults to the current Flash model
    ```
 
 4. **Run the development server**
