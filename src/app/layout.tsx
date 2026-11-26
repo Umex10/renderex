@@ -12,6 +12,13 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Renderex",
   description: "A Markdown notes editor with live preview, AI help and PDF export.",
+  metadataBase: new URL("https://renderex.vercel.app"),
+  openGraph: {
+    title: "Renderex: Markdown notes with AI",
+    description: "A Markdown notes editor with live preview, AI help and PDF export.",
+    url: "https://renderex.vercel.app",
+    images: [{ url: "https://renderex.vercel.app/og.jpg", width: 1200, height: 630 }],
+  },
   icons: {}
 };
 
