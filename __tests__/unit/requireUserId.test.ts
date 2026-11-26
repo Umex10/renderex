@@ -1,35 +1,38 @@
 import { cookies } from "next/headers";
 import { requireUserId } from "@/lib/auth/requireUserId";
+import { adminAuth } from "@/lib/firebase/admin";
 import { AUTH_ERRORS } from "../../constants/authErrors";
 
 jest.mock("next/headers", () => ({
   cookies: jest.fn(),
 }));
 
-describe("requireUserId", () => {
-  it("should return the userId when cookie is set", async () => {
+jest.mock("@/lib/firebase/admin", () => ({
+  adminAuth: { verifySessionCookie: jest.fn() },
+}));
 
-    const returnValue = "user-123"
-    
-    const cookieStore = {
-      get: jest.fn().mockReturnValue({value: returnValue})
-    };
-
-    (cookies as jest.Mock).mockResolvedValue(cookieStore);
-
-    const result = await requireUserId();
-
-    expect(result).toBe(returnValue);
+const withCookie = (value?: string) =>
+  (cookies as jest.Mock).mockResolvedValue({
+    get: jest.fn().mockReturnValue(value ? { value } : undefined),
   });
 
-  it("should throw an error when cookie is not set", async () => {
+describe("requireUserId", () => {
+  it("returns the uid from a valid session cookie", async () => {
+    withCookie("signed-session");
+    (adminAuth.verifySessionCookie as jest.Mock).mockResolvedValue({ uid: "user-123" });
 
-      const cookieStore = {
-      get: jest.fn().mockReturnValue(undefined)
-    };
+    await expect(requireUserId()).resolves.toBe("user-123");
+    expect(adminAuth.verifySessionCookie).toHaveBeenCalledWith("signed-session", true);
+  });
 
-    (cookies as jest.Mock).mockResolvedValue(cookieStore);
+  it("throws when there is no session cookie", async () => {
+    withCookie(undefined);
+    await expect(requireUserId()).rejects.toThrow(AUTH_ERRORS.NOT_AUTHENTICATED);
+  });
 
+  it("throws when the session cookie is forged or expired", async () => {
+    withCookie("forged");
+    (adminAuth.verifySessionCookie as jest.Mock).mockRejectedValue(new Error("bad signature"));
     await expect(requireUserId()).rejects.toThrow(AUTH_ERRORS.NOT_AUTHENTICATED);
   });
 });

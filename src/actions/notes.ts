@@ -50,12 +50,12 @@ export async function getInitialNotes() {
 export async function createNote(note: NotesArgs) {
   
   try {
-    await requireUserId();
+    const uid = await requireUserId();
 
-    // id is not needed, firebase is handling that
+    // id is not needed, firebase is handling that; the owner always comes from the session
     const {id: _, ...newNote } = note;
 
-    const noteRef = await db.collection("notes").add(newNote);
+    const noteRef = await db.collection("notes").add({ ...newNote, userId: uid });
 
     revalidatePath("/dashboard");
     return {success: true, id: noteRef.id};
@@ -83,7 +83,7 @@ export async function createNote(note: NotesArgs) {
 export async function editNote(noteId: string, note: Omit<NotesArgs, "id" | "userId">) {
   try {
 
-     await requireUserId();
+     const uid = await requireUserId();
 
     const noteRef = db.collection("notes").doc(noteId);
     const snap = await noteRef.get();
@@ -92,7 +92,13 @@ export async function editNote(noteId: string, note: Omit<NotesArgs, "id" | "use
       throw new Error("Note not found.");
     }
 
-    await noteRef.update(note);
+    if (snap.data()?.userId !== uid) {
+      throw new Error("Not allowed to change this note.");
+    }
+
+    // never let an edit move a note to another user
+    const { userId: _ignored, ...changes } = note as typeof note & { userId?: string };
+    await noteRef.update(changes);
 
     revalidatePath("/dashboard");
     return { success: true };
@@ -118,13 +124,17 @@ export async function editNote(noteId: string, note: Omit<NotesArgs, "id" | "use
 export async function deleteNote(noteId: string) {
 
   try {
-     await requireUserId();
+     const uid = await requireUserId();
     
     const noteRef = db.collection("notes").doc(noteId);
     const snap = await noteRef.get();
 
     if (!snap.exists) {
       throw new Error("Note not found.");
+    }
+
+    if (snap.data()?.userId !== uid) {
+      throw new Error("Not allowed to change this note.");
     }
 
     await noteRef.delete();

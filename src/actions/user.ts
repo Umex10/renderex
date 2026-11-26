@@ -89,7 +89,11 @@ export async function editUser(user: User) {
 export async function deleteUser(userId: string) {
   try {
 
-    await requireUserId();
+    const uid = await requireUserId();
+    // Users can only delete their own account.
+    if (uid !== userId) {
+      throw new Error("Not allowed to delete this account.");
+    }
 
     await adminAuth.deleteUser(userId);
 
@@ -97,6 +101,7 @@ export async function deleteUser(userId: string) {
 
     await userRef.delete();
     cookieStore.delete("userId");
+    cookieStore.delete("session");
 
     revalidatePath("/dashboard/account");
     return { success: true }

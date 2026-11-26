@@ -1,18 +1,27 @@
 import { cookies } from "next/headers";
 import { AUTH_ERRORS } from "../../../constants/authErrors";
+import { adminAuth } from "@/lib/firebase/admin";
 
 /**
- * Validates if the user is currently authenticated by checking the session cookie.
- * 
- * @throws {Error} If the 'userId' cookie is missing.
- * @returns {Promise<string>} The authenticated user's ID.
+ * Returns the id of the signed-in user.
+ *
+ * The id comes from the signed Firebase session cookie, verified with the Admin SDK,
+ * so a visitor cannot pretend to be someone else by setting a cookie by hand.
+ *
+ * @throws {Error} If there is no valid session.
  */
 export async function requireUserId() {
   const cookieStore = await cookies();
-  const userIdCk = cookieStore.get("userId")?.value;
+  const session = cookieStore.get("session")?.value;
 
-  if (!userIdCk) {
+  if (!session) {
     throw new Error(AUTH_ERRORS.NOT_AUTHENTICATED);
   }
-  return userIdCk;
+
+  try {
+    const decoded = await adminAuth.verifySessionCookie(session, true);
+    return decoded.uid;
+  } catch {
+    throw new Error(AUTH_ERRORS.NOT_AUTHENTICATED);
+  }
 }
