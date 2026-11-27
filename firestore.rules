@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// The server uses the Admin SDK, which bypasses these rules.
+// They only cover what the browser does directly: read own data, create the
+// own profile at sign-up and edit own notes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId
+                    && request.resource.data.role == "user";
+    }
+
+    match /userTags/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /notes/{noteId} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid;
+    }
+  }
+}
