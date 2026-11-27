@@ -3,11 +3,11 @@
 import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
-import { toast } from "sonner"
 import * as z from "zod"
 import { useSignInWithEmailAndPassword } from 'react-firebase-hooks/auth'
 import { auth } from "@/lib/firebase/config"
 import { useRouter } from 'next/navigation';
+import { createSession } from "@/actions/session";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -60,9 +60,13 @@ export default function SignIn() {
     },
   })
 
+  // The server needs a session before the dashboard loads its data.
   useEffect(() => {
     if (!loadingUser && user) {
-      router.replace("/dashboard")
+      user.getIdToken()
+        .then(createSession)
+        .then(() => router.replace("/dashboard"))
+        .catch((err) => console.error(err))
     }
   }, [user, loadingUser, router])
 
@@ -75,27 +79,9 @@ export default function SignIn() {
   }
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    toast("You submitted the following values:", {
-      description: (
-        <pre className="bg-code text-code-foreground
-         mt-2 w-[320px] overflow-x-auto rounded-md p-4">
-          <code>{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
-      position: "bottom-right",
-      classNames: {
-        content: "flex flex-col gap-2",
-      },
-      style: {
-        "--border-radius": "calc(var(--radius)  + 4px)",
-      } as React.CSSProperties,
-    });
-
     try {
-      const res = await signInUser(data.email, data.key);
-      if (res) {
-        router.push("/dashboard")
-      }
+      // the effect above creates the session and redirects
+      await signInUser(data.email, data.key);
     } catch (err) {
       console.error(err);
     } finally {

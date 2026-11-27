@@ -3,7 +3,6 @@
 import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
-import { toast } from "sonner"
 import * as z from "zod"
 import { useAuthState, useCreateUserWithEmailAndPassword } from 'react-firebase-hooks/auth'
 import { auth } from "@/lib/firebase/config"
@@ -26,7 +25,8 @@ import {
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect } from "react"
+import { createSession } from "@/actions/session"
+import { useEffect, useRef } from "react"
 import Logo from "@/components/layout/Logo"
 import { doc, serverTimestamp, setDoc } from "firebase/firestore"
 
@@ -63,6 +63,8 @@ export default function SignUp() {
   const router = useRouter();
 
   const [user, loadingUser] = useAuthState(auth);
+  // While a new account is being saved, onSubmit handles the redirect itself.
+  const registering = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -75,11 +77,15 @@ export default function SignUp() {
     },
   })
 
-   useEffect(() => {
-      if (!loadingUser && user) {
-        router.replace("/dashboard")
-      }
-    }, [user, loadingUser, router])
+   // The server needs a session before the dashboard loads its data.
+  useEffect(() => {
+    if (!loadingUser && user && !registering.current) {
+      user.getIdToken()
+        .then(createSession)
+        .then(() => router.replace("/dashboard"))
+        .catch((err) => console.error(err))
+    }
+  }, [user, loadingUser, router])
   
     if (loadingUser) {
       return <div>Checking if logged in...</div>
@@ -90,22 +96,8 @@ export default function SignUp() {
     }
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    toast("You submitted the following values:", {
-      description: (
-        <pre className="bg-code text-code-foreground mt-2 w-[320px] overflow-x-auto rounded-md p-4">
-          <code>{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
-      position: "bottom-right",
-      classNames: {
-        content: "flex flex-col gap-2",
-      },
-      style: {
-        "--border-radius": "calc(var(--radius)  + 4px)",
-      } as React.CSSProperties,
-    });
-
     try {
+      registering.current = true;
       const res = await createUser(data.email, data.key);
       if (!res?.user) {
         throw new Error("User creation failed...")
@@ -122,11 +114,13 @@ export default function SignUp() {
           createdAt: serverTimestamp()
         })
 
-         router.push("/dashboard")
+        await createSession(await firebaseUser.getIdToken());
+        router.push("/dashboard")
   
     } catch (err) {
       console.error(err);
     } finally {
+      registering.current = false;
       form.reset();
     }
 

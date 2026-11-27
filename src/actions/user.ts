@@ -55,9 +55,13 @@ export async function getInitialUser() {
 export async function editUser(user: User) {
   try {
 
-    await requireUserId();
+    const uid = await requireUserId();
+    // Users can only edit their own profile.
+    if (uid !== user.uid) {
+      throw new Error("Not allowed to edit this account.");
+    }
 
-    const userRef = db.collection("users").doc(user.uid);
+    const userRef = db.collection("users").doc(uid);
 
     const snap = await userRef.get();
 
@@ -65,7 +69,7 @@ export async function editUser(user: User) {
       throw new Error("User not found.");
     }
 
-    const { uid, createdAt, role, ...neededUser } = user;
+    const { uid: _uid, createdAt, role, ...neededUser } = user;
 
     await userRef.update(neededUser)
 

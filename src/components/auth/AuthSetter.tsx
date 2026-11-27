@@ -12,8 +12,16 @@ export function AuthSetter({ children }: { children: React.ReactNode }) {
     return onIdTokenChanged(auth, async (user) => {
       if (user) {
         // The server session is what protects data; "userId" only drives UI state.
-        await createSession(await user.getIdToken());
+        const isNew = await createSession(await user.getIdToken());
         Cookies.set("userId", user.uid, { expires: 5 });
+
+        // The page was rendered without a session, so its data is empty: load it once more.
+        if (isNew && !sessionStorage.getItem("session-reload")) {
+          sessionStorage.setItem("session-reload", "1");
+          window.location.reload();
+        } else if (!isNew) {
+          sessionStorage.removeItem("session-reload");
+        }
       } else {
         await clearSession();
         Cookies.remove("userId");
